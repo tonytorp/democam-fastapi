@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tree Viewer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="tree.css">
+</head>
+
+<body>
+  <div class="app">
+    <main class="tree-wrapper">
+      <div class="tree-image">
+
+        <!-- Slots -->
+        <div class="branch-slot branch-slot-1"><div class="slot-body" id="slot1"><img src="/uploads/1.png"></div></div>
+        <div class="branch-slot branch-slot-2"><div class="slot-body" id="slot2"><img src="/uploads/2.png"></div></div>
+        <div class="branch-slot branch-slot-3"><div class="slot-body" id="slot3"><img src="/uploads/3.png"></div></div>
+        <div class="branch-slot branch-slot-4"><div class="slot-body" id="slot4"><img src="/uploads/4.png"></div></div>
+        <div class="branch-slot branch-slot-5"><div class="slot-body" id="slot5"><img src="/uploads/5.png"></div></div>
+        <div class="branch-slot branch-slot-6"><div class="slot-body" id="slot6"><img src="/uploads/6.png"></div></div>
+        <div class="branch-slot branch-slot-7"><div class="slot-body" id="slot7"><img src="/uploads/7.png"></div></div>
+
+      </div>
+    </main>
+
+    <footer class="header">
+      <button id="clearBtn" class="btn-clear">Clear tree</button>
+      <div class="status-indicator" id="wsStatus">Connecting…</div>
+    </footer>
+  </div>
+
+<script>
+  const wsStatus = document.getElementById("wsStatus");
+
+  function setStatus(text, state) {
+    wsStatus.textContent = text;
+    wsStatus.dataset.state = state;
+  }
+
+  // 🔹 FASTAPI WEBSOCKET ENDPOINT
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+
+
+  ws.onopen = () => setStatus("Connected", "ok");
+  ws.onclose = () => setStatus("Disconnected", "error");
+  ws.onerror = () => setStatus("Error", "error");
+
+  ws.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+    const div = document.getElementById(`slot${data.slot}`);
+    if (!div) return;
+
+    const branch = div.closest(".branch-slot");
+    branch?.classList.remove("hidden");
+
+    div.innerHTML = `
+      <img src="${data.imageUrl}?t=${Date.now()}" alt="Slot ${data.slot}">
+    `;
+  };
+
+  // Clear tree
+  document.getElementById("clearBtn").onclick = () => {
+    document.querySelectorAll(".branch-slot").forEach(slot => {
+      slot.classList.add("hidden");
+      slot.querySelector(".slot-body").innerHTML = "";
+    });
+  };
+</script>
+</body>
+</html>
